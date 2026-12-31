@@ -14,7 +14,7 @@
 
 ## התקנה
 מורידים מעמוד [Releases](../../releases/latest) אחד מהשניים:
-- `FileConverterMenu-Setup.exe` - מריצים.
+- `FileConverterMenu-Setup.exe` - מריצים, מאשרים, ומקבלים הודעה בסיום.
 - `FileConverterMenu.zip` - מחלצים ומריצים את `Install.bat`.
 
 ## הסרה

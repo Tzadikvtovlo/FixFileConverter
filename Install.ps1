@@ -1,17 +1,27 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([string]$ResultFile)
+$ErrorActionPreference = 'Stop'
+
+# Print the reason, and hand it to the setup program so it can show it
+function Fail($message) {
+    Write-Host $message
+    if ($ResultFile) { Set-Content -LiteralPath $ResultFile -Value ($message -replace '\r?\n', ' ') -Encoding Unicode }
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+    exit 1
+}
+trap { Fail "$($_.Exception.Message)" }
 $dir = Join-Path $env:LOCALAPPDATA 'FileConverterMenu'
 $clsid = '{AF9B72B5-F4E4-44B0-A3D9-B55B748EFE90}'
 
 if ([Environment]::OSVersion.Version.Build -lt 22000 -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
-    Write-Host 'ההתקנה מיועדת ל-Windows 11 בגרסת x64 בלבד.'; exit 1
+    Fail 'ההתקנה מיועדת ל-Windows 11 בגרסת x64 בלבד.'
 }
 $fc = (Get-ItemProperty 'HKCU:\Software\FileConverter' -ErrorAction SilentlyContinue).Path
-if (-not $fc -or -not (Test-Path $fc)) { Write-Host 'File Converter לא נמצא. יש להתקין אותו ולהפעיל פעם אחת.'; exit 1 }
+if (-not $fc -or -not (Test-Path $fc)) { Fail 'File Converter לא נמצא. יש להתקין אותו ולהפעיל פעם אחת.' }
 
 $dev = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense
 if ($dev -ne 1) {
-    Write-Host 'יש להפעיל את "מצב מפתחים" (Developer Mode) בחלון שנפתח, ואז להריץ שוב את ההתקנה.'
-    Start-Process 'ms-settings:developers'; exit 1
+    Start-Process 'ms-settings:developers'
+    Fail 'יש להפעיל את "מצב מפתחים" (Developer Mode) בהגדרות, ואז להריץ שוב את ההתקנה.'
 }
 
 # Remove a previous version of this menu
