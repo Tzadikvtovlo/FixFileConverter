@@ -12,7 +12,7 @@ Section
   SetOutPath "$PLUGINSDIR\files"
   File /r "..\files\*.*"
   SetOutPath "$PLUGINSDIR"
-  ; Sysnative: the setup is 32-bit, the script must run in 64-bit PowerShell
-  ExecWait '"$WINDIR\Sysnative\cmd.exe" /c ""$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\Install.ps1" & pause"'
+  ; The setup is 32-bit: Sysnative starts the 64-bit cmd, and inside it the path is System32
+  ExecWait '"$WINDIR\Sysnative\cmd.exe" /c ""$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\Install.ps1" & pause"'
   SetOutPath "$TEMP"
 SectionEnd
